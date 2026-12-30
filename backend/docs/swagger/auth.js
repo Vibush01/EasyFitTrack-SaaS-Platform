@@ -7,6 +7,7 @@
  * /auth/register:
  *   post:
  *     summary: Register a new user
+ *     description: Gym relationships, memberships, rosters and coaching clients are assigned by approved workflows.
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -14,10 +15,11 @@
  *         multipart/form-data:
  *           schema:
  *             type: object
- *             required: [name, email, password, role]
+ *             required: [email, password, role]
  *             properties:
  *               name:
  *                 type: string
+ *                 description: Required for trainer and member roles
  *                 example: John Doe
  *               email:
  *                 type: string
@@ -29,17 +31,33 @@
  *                 example: StrongPass123
  *               role:
  *                 type: string
- *                 enum: [admin, gym, trainer, member]
+ *                 enum: [gym, trainer, member]
  *                 example: member
  *               gymName:
  *                 type: string
  *                 description: Required for gym role
- *               specialization:
+ *               address:
  *                 type: string
+ *                 description: Required for gym role
+ *               city:
+ *                 type: string
+ *                 description: Optional for gym role
+ *               ownerName:
+ *                 type: string
+ *                 description: Required for gym role
+ *               ownerEmail:
+ *                 type: string
+ *                 format: email
+ *                 description: Required for gym role
+ *               contact:
+ *                 type: string
+ *                 description: Required for trainer and member signup
+ *               experienceYears:
+ *                 type: integer
  *                 description: Required for trainer role
- *               experience:
- *                 type: string
- *                 description: JSON string with years and months (trainer role)
+ *               experienceMonths:
+ *                 type: integer
+ *                 description: Required for trainer role
  *               photos:
  *                 type: array
  *                 items:

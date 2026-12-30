@@ -1,5 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import { validateCredentials } from './config/credentials.js';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -21,7 +22,10 @@ import initializeSocket from './socket/index.js';
 import logger from './utils/logger.js';
 import analyticsRoutes from './routes/analytics.js';
 
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+    dotenv.config();
+    validateCredentials(process.env);
+}
 const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, {

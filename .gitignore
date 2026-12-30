@@ -1,0 +1,5 @@
+# Local credentials, including environment-specific overrides in nested apps.
+.env
+.env.*
+.envrc
+!.env.example

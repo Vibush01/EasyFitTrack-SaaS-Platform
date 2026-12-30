@@ -5,9 +5,10 @@ const registerValidation = [
         .trim()
         .notEmpty()
         .withMessage('Role is required')
-        .isIn(['admin', 'gym', 'trainer', 'member'])
+        .isIn(['gym', 'trainer', 'member'])
         .withMessage('Invalid role'),
     body('name')
+        .if(body('role').isIn(['trainer', 'member']))
         .trim()
         .notEmpty()
         .withMessage('Name is required')

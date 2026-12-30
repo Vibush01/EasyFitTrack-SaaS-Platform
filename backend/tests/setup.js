@@ -1,10 +1,13 @@
+import { randomBytes } from 'node:crypto';
 import dotenv from 'dotenv';
 
-// Load environment variables from .env file
-dotenv.config();
-
-// Set test environment so server.js doesn't start listening
+// Test sessions must never use a deployment signing key.
 process.env.NODE_ENV = 'test';
-
-// Fallback JWT_SECRET for tests so tests don't depend on real secrets
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-key';
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
+const testConfig = dotenv.config({ path: '.env.test', processEnv: {} }).parsed;
+const testUri = process.env.TEST_MONGO_URI || testConfig?.MONGO_URI;
+if (testUri) {
+    process.env.MONGO_URI = testUri;
+} else {
+    delete process.env.MONGO_URI;
+}
