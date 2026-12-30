@@ -27,6 +27,10 @@ if (process.env.NODE_ENV !== 'test') {
     validateCredentials(process.env);
 }
 const app = express();
+// Render's public ingress appends the client IP to X-Forwarded-For.
+if (process.env.RENDER === 'true') {
+    app.set('trust proxy', 1);
+}
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
     cors: {
