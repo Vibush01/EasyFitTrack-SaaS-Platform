@@ -2,7 +2,6 @@ import express from 'express';
 const router = express.Router();
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
 import Gym from '../models/Gym.js';
@@ -29,16 +28,17 @@ router.post(
     registerValidation,
     validate,
     async (req, res, next) => {
-        const { role, ...data } = req.body;
+        const { role, email, password, name } = req.body;
 
         try {
             let user;
             let Model;
 
             switch (role) {
-                case 'gym':
+                case 'gym': {
+                    const { gymName, address, city, ownerName, ownerEmail } = req.body;
                     Model = Gym;
-                    user = new Gym({ ...data, role: 'gym' });
+                    user = new Gym({ email, password, gymName, address, city, ownerName, ownerEmail });
                     if (req.files && req.files.length > 0) {
                         const uploadPromises = req.files.map(
                             (file) =>
@@ -58,19 +58,22 @@ router.post(
                         user.photos = uploadedPhotos;
                     }
                     break;
-                case 'trainer':
+                }
+                case 'trainer': {
+                    const { experienceYears, experienceMonths } = req.body;
                     Model = Trainer;
-                    user = new Trainer({ ...data, role: 'trainer' });
+                    user = new Trainer({ email, password, name, experienceYears, experienceMonths });
                     break;
+                }
                 case 'member':
                     Model = Member;
-                    user = new Member({ ...data, role: 'member' });
+                    user = new Member({ email, password, name, contact: req.body.contact });
                     break;
                 default:
                     return res.status(400).json({ message: 'Invalid role' });
             }
 
-            const existingUser = await Model.findOne({ email: data.email });
+            const existingUser = await Model.findOne({ email });
             if (existingUser) {
                 return res.status(400).json({ message: 'Email already exists' });
             }
