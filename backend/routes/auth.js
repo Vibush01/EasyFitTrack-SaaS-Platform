@@ -36,10 +36,6 @@ router.post(
             let Model;
 
             switch (role) {
-                case 'admin':
-                    Model = Admin;
-                    user = new Admin({ ...data, role: 'admin' });
-                    break;
                 case 'gym':
                     Model = Gym;
                     user = new Gym({ ...data, role: 'gym' });

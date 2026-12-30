@@ -10,7 +10,6 @@ import { AuthProvider, AuthContext } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RoleSelection from "./pages/RoleSelection";
-import AdminSignup from "./pages/AdminSignup";
 import GymSignup from "./pages/GymSignup";
 import TrainerSignup from "./pages/TrainerSignup";
 import MemberSignup from "./pages/MemberSignup";
@@ -56,7 +55,6 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/signup" element={<RoleSelection />} />
-              <Route path="/signup/admin" element={<AdminSignup />} />
               <Route path="/signup/gym" element={<GymSignup />} />
               <Route path="/signup/trainer" element={<TrainerSignup />} />
               <Route path="/signup/member" element={<MemberSignup />} />

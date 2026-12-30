@@ -29,7 +29,7 @@
  *                 example: StrongPass123
  *               role:
  *                 type: string
- *                 enum: [admin, gym, trainer, member]
+ *                 enum: [gym, trainer, member]
  *                 example: member
  *               gymName:
  *                 type: string
