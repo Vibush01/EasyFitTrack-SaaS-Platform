@@ -89,9 +89,22 @@ To run this project locally:
     ```bash
     cd backend
     npm install
-    # Create a .env file with your credentials (MONGO_URI, JWT_SECRET, CLOUDINARY_URL, etc.)
+    cp -n .env.example .env
+    # Fill in the credentials before starting the server.
+    # Generate a fresh JWT_SECRET locally and store it only in your secret store or ignored .env.
+    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
     npm run dev
     ```
+
+    Use separate credentials for each environment. For tests, put a disposable database URI in
+    `backend/.env.test` as `MONGO_URI` or set `TEST_MONGO_URI` in CI.
+    Tests use a temporary signing secret.
+
+    **Before deploying after a credential exposure**, replace the MongoDB database password and
+    Cloudinary key pair at the providers. Set the new URI, Cloudinary credentials and a fresh JWT
+    signing secret in every affected environment. Restart all instances, revoke old provider access
+    and require a fresh sign-in. Confirm revocation in the provider consoles and review access logs.
+    Startup validation checks presence and JWT key length only. It cannot verify rotation.
 
 3.  **Frontend Setup**
     ```bash
