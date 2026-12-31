@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { v2 as cloudinary } from 'cloudinary';
 import express from 'express';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -74,6 +75,14 @@ describe('Administrator authentication', () => {
 describe('Public account registration', () => {
     const relationshipId = '507f1f77bcf86cd799439011';
     const credentials = { email: 'signup@example.com', password: 'SampleTestPassword123' };
+    const gymFields = {
+        ...credentials,
+        role: 'gym',
+        gymName: 'Sample Gym',
+        address: '12 Example Road',
+        ownerName: 'Sample Owner',
+        ownerEmail: 'owner@example.com',
+    };
 
     function captureAccountSave(Model) {
         vi.spyOn(Model, 'findOne').mockResolvedValue(null);
@@ -130,12 +139,7 @@ describe('Public account registration', () => {
     it('creates a gym with an empty roster and no existing join requests', async () => {
         const save = captureAccountSave(Gym);
         const response = await request(server).post('/api/auth/register').send({
-            ...credentials,
-            role: 'gym',
-            gymName: 'Sample Gym',
-            address: '12 Example Road',
-            ownerName: 'Sample Owner',
-            ownerEmail: 'owner@example.com',
+            ...gymFields,
             members: [relationshipId],
             trainers: [relationshipId],
             joinRequests: [relationshipId],
@@ -148,5 +152,30 @@ describe('Public account registration', () => {
         expect(gym.members).toHaveLength(0);
         expect(gym.trainers).toHaveLength(0);
         expect(gym.joinRequests).toHaveLength(0);
+    });
+
+    it('stores a gym photo from a multipart signup', async () => {
+        const save = captureAccountSave(Gym);
+        const photo = Buffer.from('photo fixture');
+        const photoUrl = 'https://example.com/gym-photo.png';
+        const upload = vi
+            .spyOn(cloudinary.uploader, 'upload_stream')
+            .mockImplementation((_options, callback) => ({
+                end(bytes) {
+                    expect(bytes).toEqual(photo);
+                    callback(null, { secure_url: photoUrl });
+                },
+            }));
+
+        const response = await request(server)
+            .post('/api/auth/register')
+            .field(gymFields)
+            .attach('photos', photo, 'gym-photo.png');
+
+        expect(response.status).toBe(201);
+        expect(upload).toHaveBeenCalledWith({ folder: 'gym_photos' }, expect.any(Function));
+        expect(save).toHaveBeenCalledOnce();
+        const [gym] = save.mock.contexts;
+        expect(gym.photos).toEqual([photoUrl]);
     });
 });
